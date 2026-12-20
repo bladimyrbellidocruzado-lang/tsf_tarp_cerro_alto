@@ -1,0 +1,74 @@
+{
+  "proyecto": "tsf_tarp_cerro_alto",
+  "autor": "Bladimyr Sthefano Bellido Cruzado — Bachiller en Ingeniería Metalúrgica (UNMSM)",
+  "carpeta_datos": "C:/Users/bladi/.gemini/antigravity/scratch/tsf_tarp_cerro_alto/data_model",
+  "relaciones": [
+    {
+      "desde": "dim_sensor[sensor_id]",
+      "hacia": "fact_telemetria_limpia[sensor_id]",
+      "cardinalidad": "1:*",
+      "filtro": "Único"
+    },
+    {
+      "desde": "dim_calendario[timestamp]",
+      "hacia": "fact_telemetria_limpia[timestamp]",
+      "cardinalidad": "1:*",
+      "filtro": "Único"
+    },
+    {
+      "desde": "dim_sensor[sensor_id]",
+      "hacia": "fact_episodios_tarp[sensor_id]",
+      "cardinalidad": "1:*",
+      "filtro": "Único"
+    },
+    {
+      "desde": "dim_sensor[sensor_id]",
+      "hacia": "dim_umbral_tarp[sensor_id]",
+      "cardinalidad": "1:*",
+      "filtro": "Único"
+    }
+  ],
+  "medidas_dax": [
+    {
+      "nombre": "Disponibilidad Efectiva %",
+      "formula": "DIVIDE(\n    COUNTROWS(FILTER(fact_telemetria_limpia, NOT(ISBLANK(fact_telemetria_limpia[valor_limpio])))),\n    COUNTROWS(fact_telemetria_limpia),\n    0\n)",
+      "formato": "0.0%",
+      "descripcion": "Proporción de registros horarios íntegros tras imputación controlada por sensor_id."
+    },
+    {
+      "nombre": "Horas en Rojo/Naranja",
+      "formula": "CALCULATE(\n    COUNTROWS(fact_telemetria_limpia),\n    fact_telemetria_limpia[estado_tarp] IN {\"Rojo\", \"Naranja\"}\n)",
+      "formato": "#,##0",
+      "descripcion": "Total de sensor-horas con exposición crítica (Naranja o Rojo) en la ventana seleccionada."
+    },
+    {
+      "nombre": "MTTR Alerta (h)",
+      "formula": "AVERAGEX(\n    FILTER(fact_episodios_tarp, fact_episodios_tarp[estado_cierre_pdca] = \"MITIGADO_PDCA\"),\n    fact_episodios_tarp[tiempo_retorno_control_h]\n)",
+      "formato": "0.00",
+      "descripcion": "Tiempo medio de retorno a estado controlado (Verde) tras cierre de episodio TARP mitigado."
+    },
+    {
+      "nombre": "Ratio EMI vs Evento Real",
+      "formula": "DIVIDE(\n    CALCULATE(COUNTROWS(fact_telemetria_limpia), fact_telemetria_limpia[flag_ruido_emi] = TRUE()),\n    COUNTROWS(fact_episodios_tarp),\n    0\n)",
+      "formato": "0.00",
+      "descripcion": "Relación entre spikes eléctricos filtrados antes de TARP y episodios físicos reales registrados."
+    },
+    {
+      "nombre": "Cumplimiento SLA TARP %",
+      "formula": "DIVIDE(\n    COUNTROWS(\n        FILTER(\n            fact_episodios_tarp,\n            fact_episodios_tarp[estado_cierre_pdca] = \"MITIGADO_PDCA\"\n                || fact_episodios_tarp[estado_cierre_pdca] = \"VIGILANCIA_ACTIVA\"\n        )\n    ),\n    COUNTROWS(fact_episodios_tarp),\n    1\n)",
+      "formato": "0.0%",
+      "descripcion": "Cobertura de trazabilidad de episodios TARP con responsable GISTM y protocolo OMS asignado."
+    },
+    {
+      "nombre": "Cierre Hidrico %",
+      "formula": "DIVIDE(\n    97.2,\n    97.2 + 2.8,\n    0\n)",
+      "formato": "0.0%",
+      "descripcion": "Porcentaje de agua de proceso recirculada hacia espesamiento y planta (SSOT: config/parametros.json)."
+    }
+  ],
+  "paginas_reporte": [
+    "Página 1 — Resumen Ejecutivo GISTM (KPIs, Cierre Hídrico %, Estado Actual por Sensor y Tarjeta QA/QC)",
+    "Página 2 — Vigilancia Operacional 72 h (Series Limpias, Spikes EMI Filtrados, Bandas TARP y Lógica Inversa LIM-V01)",
+    "Página 3 — Gobernanza PDCA y Episodios TARP (MTTR Alerta, Horas en Rojo/Naranja, SLA y Trazabilidad SHA-256 SSOT)"
+  ]
+}

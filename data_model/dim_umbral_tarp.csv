@@ -1,0 +1,21 @@
+sensor_id,estado_tarp,nivel_tarp,limite_inferior,limite_superior,accion_oms,rol_responsable,sla_respuesta_h
+VWP,Verde,1,0.0,180.0,Monitoreo telemetría horaria y contraste mensual de tendencia.,RTFE e Ingeniero de Registro (EoR),24.0
+VWP,Amarillo,2,180.0,220.0,"Verificar lectura de cuerda vibrante, revisar drenes cercanos y confirmar nivel de laguna.",RTFE e Ingeniero de Registro (EoR),4.0
+VWP,Naranja,3,220.0,260.0,"Suspender descarga por spigots en sector afectado, activar alivio de laguna y notificar al EoR en <1 h.",RTFE e Ingeniero de Registro (EoR),1.0
+VWP,Rojo,4,260.0,350.0,"Detener disposición en todo el muro, activar EPRP (Principio 13 GISTM) y validar estabilidad límite en tiempo real.",RTFE e Ingeniero de Registro (EoR),0.25
+SAA,Verde,1,0.0,1.5,Registro continuo 3D y control semanal de desplazamiento acumulado.,Ingeniero Geotécnico Senior / EoR,24.0
+SAA,Amarillo,2,1.5,3.0,Inspección de grietas en coronamiento y cruce con radar/prismas topográficos.,Ingeniero Geotécnico Senior / EoR,4.0
+SAA,Naranja,3,3.0,5.0,"Restringir tránsito pesado en coronamiento, evaluar desplazamiento invertido (1/v) y reportar al EoR.",Ingeniero Geotécnico Senior / EoR,1.0
+SAA,Rojo,4,5.0,12.0,"Evacuación de zona de influencia, detención de operaciones y activación de comité de crisis GISTM.",Ingeniero Geotécnico Senior / EoR,0.25
+LIM-V01,Verde,1,3.5,6.0,Mantener revancha >= 3.50 m y tasa de recirculación nominal hacia espesadores/planta.,Jefe de Operaciones TSF y RTFE,24.0
+LIM-V01,Amarillo,2,2.5,3.5,Aumentar bombeo desde balsas flotantes para restituir revancha objetivo de 3.50 m.,Jefe de Operaciones TSF y RTFE,4.0
+LIM-V01,Naranja,3,1.5,2.5,"Activar bombas de respaldo, cerrar ingreso de agua fresca no esencial y proteger playa de 200 m.",Jefe de Operaciones TSF y RTFE,1.0
+LIM-V01,Rojo,4,0.0,1.5,"Descarga de emergencia controlada por vertedero, parada de planta concentradora y activación EPRP.",Jefe de Operaciones TSF y RTFE,0.25
+CAU-D01,Verde,1,0.0,20.0,Flujo basal normalizado y turbidez controlada dentro de línea base.,Especialista Hidrogeólogo y RTFE,24.0
+CAU-D01,Amarillo,2,20.0,28.0,Muestrear turbidez/sólidos en suspensión en descarga del subdren y revisar gradiente hidráulico.,Especialista Hidrogeólogo y RTFE,4.0
+CAU-D01,Naranja,3,28.0,36.0,"Inspección de tuberías colectoras, reducción de cota de laguna y alerta a EoR por posible tubificación.",Especialista Hidrogeólogo y RTFE,1.0
+CAU-D01,Rojo,4,36.0,80.0,"Detención de disposición, bombeo intensivo de abatimiento y monitoreo continuo de turbidez por erosión interna.",Especialista Hidrogeólogo y RTFE,0.25
+CAU-S01,Verde,1,0.0,1.0,Filtración superficial residual normalizada en canaleta de pie de presa.,Supervisor de Campo Geotécnico y RTFE,24.0
+CAU-S01,Amarillo,2,1.0,2.5,Inspección visual de afloramientos en el talud aguas abajo y verificación de turbidez.,Supervisor de Campo Geotécnico y RTFE,4.0
+CAU-S01,Naranja,3,2.5,4.5,"Contención en poza de colección, recalibración de vertedero y notificación inmediata al EoR.",Supervisor de Campo Geotécnico y RTFE,1.0
+CAU-S01,Rojo,4,4.5,15.0,"Sospecha de erosión interna/rebalse subsuperficial: activar EPRP, alerta a autoridad y detención de TSF.",Supervisor de Campo Geotécnico y RTFE,0.25

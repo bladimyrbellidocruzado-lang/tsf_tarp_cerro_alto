@@ -1,0 +1,6 @@
+sensor_id,equipo,area_tsf,variable,unidad,logica_tarp,cota_referencia_m,resolucion_nominal
+VWP,Piezómetro Cuerda Vibrante Geokon/RST,Talud Aguas Abajo / Fundación,Presión de Poros,kPa,directa,3838.5,0.1 kPa
+SAA,Columna Inclinométrica ShapeAccelArray 3D,Coronamiento / Cuerpo de Presa,Velocidad de Deformación,mm/día,directa,3850.0,0.01 mm/día
+LIM-V01,Limnímetro Radar Sin Contacto 80 GHz,Laguna Clarificada,Revancha Operacional (Freeboard),m,inversa,3846.5,0.002 m
+CAU-D01,Caudalímetro Electromagnético Dren Basal,Colector Drenaje Basal,Caudal Drenaje Basal,L/s,directa,3836.0,0.05 L/s
+CAU-S01,Vertedero Triangular + Sensor Ultrasónico,Pie de Presa / Afloramiento,Caudal Filtración Superficial,L/s,directa,3835.5,0.01 L/s

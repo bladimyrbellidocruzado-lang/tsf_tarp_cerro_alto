@@ -1,0 +1,17 @@
+# Entorno virtual y cachés
+.venv/
+.mpl_cache/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Salidas temporales y capturas QA intermedias
+output/pdf_qa_pages/
+output/informe_final_render.html
+cad/meshes_blender/
+cad/renders_blender/
+
+# Sistema operativo / IDE
+.DS_Store
+Thumbs.db
+.vscode/

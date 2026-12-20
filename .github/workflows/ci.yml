@@ -1,0 +1,46 @@
+name: CI TSF TARP Cerro Alto
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  verificar-ssot-y-pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar pipeline TARP (SSOT)
+        env:
+          TSF_SOLO_PIPELINE: "1"
+        run: python src/pipeline_tarp.py
+
+      - name: Generar planos CAD DXF/SCR y vistas
+        run: python src/generador_cad.py
+
+      - name: Construir esquema estrella Power BI y guía DAX
+        run: |
+          python src/etl_powerbi_estrella.py
+          python src/generar_pbix_spec.py
+
+      - name: Regenerar informe Markdown y dashboard HTML
+        run: |
+          python src/generador_informe.py
+          python app/dashboard_tarp.py --export-html
+
+      - name: Ejecutar auditoría cruzada TSOT/SSOT (modo CI sin Chrome PDF)
+        run: python src/auditoria_tsot.py --sin-pdf
+
+      - name: Ejecutar pruebas unitarias pytest
+        run: pytest -v

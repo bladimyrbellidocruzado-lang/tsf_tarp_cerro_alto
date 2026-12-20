@@ -1,0 +1,1705 @@
+{
+  "proyecto": {
+    "nombre": "TSF Cerro Alto",
+    "codigo": "tsf_tarp_cerro_alto",
+    "estandar": "GISTM (2020) + Ciclo PDCA",
+    "clasificacion_consecuencia": "Extrema (GISTM Tabla 1 — Monitoreo Continuo Nivel IV)",
+    "ubicacion": "Faena Minera Cerro Alto — Depósito de Relaves Espesados",
+    "cota_coronamiento_msnm": 3850.0,
+    "autor_sistema": "Bladimyr Sthefano Bellido Cruzado — Bachiller en Ingeniería Metalúrgica (UNMSM)",
+    "perfil_autor": "Perfil junior/asistente orientado a gran minería, plantas concentradoras, OEMs Tier-1 y QA/QC",
+    "fecha_consulta_web": "2026-12-19"
+  },
+  "rutas_relativas": {
+    "excel_salida": "output/TSF_TARP_PowerBI.xlsx",
+    "auditoria_json": "output/auditoria_ssot.json",
+    "carpeta_figuras": "figures",
+    "informe_md": "docs/borrador_informe_estructura.md",
+    "dashboard_html": "app/dashboard_tarp_demo.html",
+    "figuras": {
+      "perfil_playa": "01_perfil_playa",
+      "evolucion_vwp_saa": "02_evolucion_vwp_saa_tarp",
+      "balance_hidrico": "03_balance_hidrico",
+      "matriz_estados": "04_matriz_estados_tarp"
+    }
+  },
+  "constantes_conversion": {
+    "cero": 0.0,
+    "uno": 1.0,
+    "dos": 2.0,
+    "litros_por_m3": 1000.0,
+    "segundos_por_hora": 3600.0,
+    "horas_por_dia": 24.0,
+    "porcentaje_base": 100.0,
+    "densidad_agua_t_m3": 1.0,
+    "tolerancia_numerica": 1e-06,
+    "decimales_porcentaje": 1,
+    "decimales_caudal_m3_h": 1,
+    "decimales_caudal_ls": 2,
+    "decimales_masa_th": 1,
+    "decimales_densidad": 3,
+    "decimales_cota": 2,
+    "decimales_zscore": 3,
+    "decimales_pendiente": 2
+  },
+  "operacion_disposicion": {
+    "caudal_pulpa_m3_h": 4000.0,
+    "solidos_entrada_pct": 45.0,
+    "solidos_descarga_pct": 62.5,
+    "gravedad_especifica_solidos": 2.75,
+    "pendiente_playa_pct": 1.2,
+    "longitud_playa_estructural_m": 200.0,
+    "distancia_laguna_m": 450.0,
+    "longitud_perfil_total_m": 550.0,
+    "paso_perfil_m": 2.0,
+    "freeboard_objetivo_m": 3.5,
+    "freeboard_minimo_m": 2.5,
+    "freeboard_critico_m": 1.5,
+    "recirculacion_pct": 97.2,
+    "agua_fresca_pct": 2.8,
+    "ancho_coronamiento_m": 12.0,
+    "talud_aguas_arriba_h_v": 2.5,
+    "cota_fondo_laguna_offset_m": 5.2,
+    "relacion_vacios_consolidado": 0.68,
+    "evaporacion_neta_m3_h": 45.0,
+    "rango_k_brentq": [1e-05, 0.05]
+  },
+  "reglas_cruzadas_geotecnicas": {
+    "colmatacion_subdren": {
+      "vwp_min_kpa": 180.0,
+      "cau_d01_caida_pct_base": 30.0,
+      "tasa_vwp_positiva_kpa_h": 2.0,
+      "tasa_cau_negativa_ls_h": -0.5
+    },
+    "etiqueta_sin_telemetria": "SIN_TELEMETRIA_CRITICO",
+    "etiqueta_imputado": "IMPUTADO_ACOTADO",
+    "etiqueta_ok": "OK"
+  },
+  "simulacion_72h": {
+    "semilla_aleatoria": 42,
+    "fecha_inicio_iso": "2026-12-15T00:00:00",
+    "duracion_horas": 72,
+    "paso_horas": 1,
+    "periodo_diurno_horas": 24.0,
+    "evento_anomalo": {
+      "nombre_evento": "Intrusión de laguna por frente de tormenta e incremento transitorio de presiones de poros",
+      "hora_inicio": 42,
+      "hora_pico": 53,
+      "hora_mitigacion_pdca": 56,
+      "hora_fin_ventana": 71,
+      "ancho_subida_horas": 4.2,
+      "ancho_bajada_horas": 5.0,
+      "remanente_post_mitigacion": 0.14,
+      "umbral_activacion_forma": 0.15,
+      "desfase_horas_por_sensor": {
+        "LIM-V01": 0,
+        "VWP": 1,
+        "CAU-D01": 1,
+        "CAU-S01": 2,
+        "SAA": 2
+      },
+      "deltas_pico": {
+        "VWP": 130.0,
+        "SAA": 4.1,
+        "LIM-V01": -2.28,
+        "CAU-D01": 18.5,
+        "CAU-S01": 3.15
+      }
+    }
+  },
+  "limpieza_estadistica": {
+    "max_brecha_interpolacion_horas": 3,
+    "ventana_mediana_movil_horas": 5,
+    "min_periodos_mediana_movil": 3,
+    "umbral_zscore": 2.5,
+    "multiplicador_iqr": 1.5,
+    "cuantil_q1": 0.25,
+    "cuantil_q3": 0.75,
+    "factor_mad_normal": 1.4826,
+    "umbral_z_robusto_spike": 3.5,
+    "factor_reversion_vecinos": 0.45,
+    "min_desv_std": 1e-09
+  },
+  "tarp_niveles": {
+    "orden_estados": ["Verde", "Amarillo", "Naranja", "Rojo"],
+    "codigo_numerico": {
+      "Verde": 1,
+      "Amarillo": 2,
+      "Naranja": 3,
+      "Rojo": 4
+    },
+    "estados_alerta": ["Amarillo", "Naranja", "Rojo"],
+    "definiciones": {
+      "Verde": "Operación normal dentro de envolvente de diseño GISTM.",
+      "Amarillo": "Vigilancia intensificada: validación de sensor, inspección visual e incremento de frecuencia.",
+      "Naranja": "Alerta operacional: notificación obligatoria a RTFE/EoR, restricción de descarga en sector y bombeo preventivo.",
+      "Rojo": "Emergencia geotécnica/hidráulica: detención inmediata de descarga, activación de EPRP y evacuación preventiva aguas abajo."
+    }
+  },
+  "sensores_tarp": {
+    "VWP": {
+      "orden": 1,
+      "nombre": "Piezómetro de Cuerda Vibrante Talud/Fundación",
+      "equipo": "Piezómetro Cuerda Vibrante Geokon/RST",
+      "area_tsf": "Talud Aguas Abajo / Fundación",
+      "cota_referencia_m": 3838.5,
+      "resolucion_nominal": "0.1 kPa",
+      "variable": "Presión de Poros",
+      "unidad": "kPa",
+      "logica": "directa",
+      "decimales_reporte": 2,
+      "rango_nominal": {
+        "min": 0.0,
+        "max": 350.0
+      },
+      "umbrales": {
+        "amarillo": 180.0,
+        "naranja": 220.0,
+        "rojo": 260.0
+      },
+      "tiempo_respuesta_max_h": {
+        "Verde": 24,
+        "Amarillo": 4,
+        "Naranja": 1,
+        "Rojo": 0.25
+      },
+      "rol_responsable_gistm": "RTFE e Ingeniero de Registro (EoR)",
+      "protocolo_accion": {
+        "Verde": "Monitoreo telemetría horaria y contraste mensual de tendencia.",
+        "Amarillo": "Verificar lectura de cuerda vibrante, revisar drenes cercanos y confirmar nivel de laguna.",
+        "Naranja": "Suspender descarga por spigots en sector afectado, activar alivio de laguna y notificar al EoR en <1 h.",
+        "Rojo": "Detener disposición en todo el muro, activar EPRP (Principio 13 GISTM) y validar estabilidad límite en tiempo real."
+      },
+      "simulacion": {
+        "valor_base": 138.0,
+        "amplitud_ciclo_diurno": 2.4,
+        "fase_diurna_rad": 0.3,
+        "sigma_ruido_blanco": 1.5,
+        "piso_mad": 2.0,
+        "horas_nulos_inyectados": [9, 24, 63],
+        "spikes_ruido_electrico": [
+          {"hora": 18, "magnitud_salto": 48.0},
+          {"hora": 35, "magnitud_salto": -42.0}
+        ]
+      }
+    },
+    "SAA": {
+      "orden": 2,
+      "nombre": "Inclinómetro Automatizado ShapeAccelArray",
+      "equipo": "Columna Inclinométrica ShapeAccelArray 3D",
+      "area_tsf": "Coronamiento / Cuerpo de Presa",
+      "cota_referencia_m": 3850.0,
+      "resolucion_nominal": "0.01 mm/día",
+      "variable": "Velocidad de Deformación",
+      "unidad": "mm/día",
+      "logica": "directa",
+      "decimales_reporte": 3,
+      "rango_nominal": {
+        "min": 0.0,
+        "max": 12.0
+      },
+      "umbrales": {
+        "amarillo": 1.5,
+        "naranja": 3.0,
+        "rojo": 5.0
+      },
+      "tiempo_respuesta_max_h": {
+        "Verde": 24,
+        "Amarillo": 4,
+        "Naranja": 1,
+        "Rojo": 0.25
+      },
+      "rol_responsable_gistm": "Ingeniero Geotécnico Senior / EoR",
+      "protocolo_accion": {
+        "Verde": "Registro continuo 3D y control semanal de desplazamiento acumulado.",
+        "Amarillo": "Inspección de grietas en coronamiento y cruce con radar/prismas topográficos.",
+        "Naranja": "Restringir tránsito pesado en coronamiento, evaluar desplazamiento invertido (1/v) y reportar al EoR.",
+        "Rojo": "Evacuación de zona de influencia, detención de operaciones y activación de comité de crisis GISTM."
+      },
+      "simulacion": {
+        "valor_base": 0.55,
+        "amplitud_ciclo_diurno": 0.06,
+        "fase_diurna_rad": 1.1,
+        "sigma_ruido_blanco": 0.045,
+        "piso_mad": 0.08,
+        "horas_nulos_inyectados": [12, 31, 61],
+        "spikes_ruido_electrico": [
+          {"hora": 16, "magnitud_salto": 2.4},
+          {"hora": 33, "magnitud_salto": 1.95}
+        ]
+      }
+    },
+    "LIM-V01": {
+      "orden": 3,
+      "nombre": "Limnímetro Radar Laguna Clarificada (Revancha)",
+      "equipo": "Limnímetro Radar Sin Contacto 80 GHz",
+      "area_tsf": "Laguna Clarificada",
+      "cota_referencia_m": 3846.5,
+      "resolucion_nominal": "0.002 m",
+      "variable": "Revancha Operacional (Freeboard)",
+      "unidad": "m",
+      "logica": "inversa",
+      "decimales_reporte": 3,
+      "rango_nominal": {
+        "min": 0.0,
+        "max": 6.0
+      },
+      "umbrales": {
+        "amarillo": 3.5,
+        "naranja": 2.5,
+        "rojo": 1.5
+      },
+      "tiempo_respuesta_max_h": {
+        "Verde": 24,
+        "Amarillo": 4,
+        "Naranja": 1,
+        "Rojo": 0.25
+      },
+      "rol_responsable_gistm": "Jefe de Operaciones TSF y RTFE",
+      "protocolo_accion": {
+        "Verde": "Mantener revancha >= 3.50 m y tasa de recirculación nominal hacia espesadores/planta.",
+        "Amarillo": "Aumentar bombeo desde balsas flotantes para restituir revancha objetivo de 3.50 m.",
+        "Naranja": "Activar bombas de respaldo, cerrar ingreso de agua fresca no esencial y proteger playa de 200 m.",
+        "Rojo": "Descarga de emergencia controlada por vertedero, parada de planta concentradora y activación EPRP."
+      },
+      "simulacion": {
+        "valor_base": 3.72,
+        "amplitud_ciclo_diurno": 0.035,
+        "fase_diurna_rad": 2.0,
+        "sigma_ruido_blanco": 0.025,
+        "piso_mad": 0.04,
+        "horas_nulos_inyectados": [7, 28, 66],
+        "spikes_ruido_electrico": [
+          {"hora": 14, "magnitud_salto": -0.85},
+          {"hora": 36, "magnitud_salto": 0.9}
+        ]
+      }
+    },
+    "CAU-D01": {
+      "orden": 4,
+      "nombre": "Caudalímetro Drenaje Basal Principal",
+      "equipo": "Caudalímetro Electromagnético Dren Basal",
+      "area_tsf": "Colector Drenaje Basal",
+      "cota_referencia_m": 3836.0,
+      "resolucion_nominal": "0.05 L/s",
+      "variable": "Caudal Drenaje Basal",
+      "unidad": "L/s",
+      "logica": "directa",
+      "decimales_reporte": 2,
+      "rango_nominal": {
+        "min": 0.0,
+        "max": 80.0
+      },
+      "umbrales": {
+        "amarillo": 20.0,
+        "naranja": 28.0,
+        "rojo": 36.0
+      },
+      "tiempo_respuesta_max_h": {
+        "Verde": 24,
+        "Amarillo": 4,
+        "Naranja": 1,
+        "Rojo": 0.25
+      },
+      "rol_responsable_gistm": "Especialista Hidrogeólogo y RTFE",
+      "protocolo_accion": {
+        "Verde": "Flujo basal normalizado y turbidez controlada dentro de línea base.",
+        "Amarillo": "Muestrear turbidez/sólidos en suspensión en descarga del subdren y revisar gradiente hidráulico.",
+        "Naranja": "Inspección de tuberías colectoras, reducción de cota de laguna y alerta a EoR por posible tubificación.",
+        "Rojo": "Detención de disposición, bombeo intensivo de abatimiento y monitoreo continuo de turbidez por erosión interna."
+      },
+      "simulacion": {
+        "valor_base": 13.5,
+        "amplitud_ciclo_diurno": 0.35,
+        "fase_diurna_rad": 0.7,
+        "sigma_ruido_blanco": 0.25,
+        "piso_mad": 0.4,
+        "horas_nulos_inyectados": [15, 34, 64],
+        "spikes_ruido_electrico": [
+          {"hora": 20, "magnitud_salto": 9.8},
+          {"hora": 38, "magnitud_salto": -7.5}
+        ]
+      }
+    },
+    "CAU-S01": {
+      "orden": 5,
+      "nombre": "Caudalímetro Filtración Superficial Pie de Presa",
+      "equipo": "Vertedero Triangular + Sensor Ultrasónico",
+      "area_tsf": "Pie de Presa / Afloramiento",
+      "cota_referencia_m": 3835.5,
+      "resolucion_nominal": "0.01 L/s",
+      "variable": "Caudal Filtración Superficial",
+      "unidad": "L/s",
+      "logica": "directa",
+      "decimales_reporte": 3,
+      "rango_nominal": {
+        "min": 0.0,
+        "max": 15.0
+      },
+      "umbrales": {
+        "amarillo": 1.0,
+        "naranja": 2.5,
+        "rojo": 4.5
+      },
+      "tiempo_respuesta_max_h": {
+        "Verde": 24,
+        "Amarillo": 4,
+        "Naranja": 1,
+        "Rojo": 0.25
+      },
+      "rol_responsable_gistm": "Supervisor de Campo Geotécnico y RTFE",
+      "protocolo_accion": {
+        "Verde": "Filtración superficial residual normalizada en canaleta de pie de presa.",
+        "Amarillo": "Inspección visual de afloramientos en el talud aguas abajo y verificación de turbidez.",
+        "Naranja": "Contención en poza de colección, recalibración de vertedero y notificación inmediata al EoR.",
+        "Rojo": "Sospecha de erosión interna/rebalse subsuperficial: activar EPRP, alerta a autoridad y detención de TSF."
+      },
+      "simulacion": {
+        "valor_base": 0.42,
+        "amplitud_ciclo_diurno": 0.04,
+        "fase_diurna_rad": 1.5,
+        "sigma_ruido_blanco": 0.03,
+        "piso_mad": 0.05,
+        "horas_nulos_inyectados": [11, 29, 68],
+        "spikes_ruido_electrico": [
+          {"hora": 19, "magnitud_salto": 1.85},
+          {"hora": 37, "magnitud_salto": 1.55}
+        ]
+      }
+    }
+  },
+  "gobernanza_pdca": [
+    {
+      "fase": "Planificar (Plan)",
+      "principio_gistm": "Principios 4, 5, 6 y 10 — Criterios de diseño, OMS y matriz TARP",
+      "objetivo_fase": "Definir envolvente segura de disposición espesada (62.5% sólidos), playa estructural 1.2% en 200 m, revancha mínima 2.50 m y umbrales TARP independientes en SSOT.",
+      "kpi_nombre": "Cobertura SSOT de umbrales críticos y criterios de diseño",
+      "meta_kpi": "100% parámetros trazables en config/parametros.json y 5 sensores con lógica directa/inversa definida",
+      "responsable_gistm": "Accountable Executive / EoR",
+      "frecuencia_revision": "Anual y ante cambio de diseño (MOC)"
+    },
+    {
+      "fase": "Hacer (Do)",
+      "principio_gistm": "Principios 7 y 8 — Monitoreo continuo y gestión operativa de agua y playa",
+      "objetivo_fase": "Ejecutar disposición controlada a 4000 m³/h con recirculación hídrica del 97.2%, captura horaria de VWP, SAA, LIM-V01, CAU-D01 y CAU-S01 y limpieza agrupada por sensor_id.",
+      "kpi_nombre": "Disponibilidad efectiva e integridad post-limpieza de telemetría 72 h",
+      "meta_kpi": ">= 95% de registros válidos tras imputación controlada y 0 nulos sin marcar",
+      "responsable_gistm": "RTFE / Operaciones TSF",
+      "frecuencia_revision": "Horaria (automática)"
+    },
+    {
+      "fase": "Verificar (Check)",
+      "principio_gistm": "Principios 7, 10 y 11 — Auditoría de desempeño, QA/QC y revisión ITRB",
+      "objetivo_fase": "Auditar desviaciones Z-score/IQR, distinguir ruido eléctrico de anomalías físicas sostenidas, evaluar episodios TARP y verificar cero discrepancias entre consola, Excel, gráficos e informe.",
+      "kpi_nombre": "Tasa de cumplimiento de auditoría SSOT y tiempo de detección de alerta",
+      "meta_kpi": "0 discrepancias cruzadas; detección <= 1 h y 100% de episodios TARP registrados en log_alertas",
+      "responsable_gistm": "EoR / ITRB / Analista Geotécnico",
+      "frecuencia_revision": "Diaria / Por evento TARP"
+    },
+    {
+      "fase": "Actuar (Act)",
+      "principio_gistm": "Principios 8, 10 y 13 — Respuesta TARP, mitigación hidráulica y lecciones aprendidas",
+      "objetivo_fase": "Ejecutar mitigación ante cruce de revancha mínima (<2.50 m) o crítico (<=1.50 m), restablecer el estado Verde/Amarillo, recalibrar frecuencias de spigots y actualizar el OMS.",
+      "kpi_nombre": "Eficacia de recuperación tras mitigación PDCA",
+      "meta_kpi": "100% de sensores retornando desde Naranja/Rojo hacia zona controlada dentro de la ventana de respuesta",
+      "responsable_gistm": "Accountable Executive / RTFE / EoR",
+      "frecuencia_revision": "Inmediata ante TARP Naranja/Rojo"
+    }
+  ],
+  "monitoreo_comparativo": [
+    {
+      "dimension": "Frecuencia de muestreo",
+      "monitoreo_avanzado": "Continua / horaria automatizada (telemetría IoT + SCADA)",
+      "monitoreo_manual": "Semanal, quincenal o mensual en campañas de campo",
+      "ventaja_gistm": "Cumple detección temprana Nivel IV para consecuencias Extremas (Principio 7)."
+    },
+    {
+      "dimension": "Presión de poros (VWP)",
+      "monitoreo_avanzado": "Piezómetros de cuerda vibrante automatizados (resolución < 0.2 kPa)",
+      "monitoreo_manual": "Casagrande / lectura portátil manual con pozo abierto",
+      "ventaja_gistm": "Elimina rezago hidráulico en relaves finos y captura picos nocturnos/tormenta."
+    },
+    {
+      "dimension": "Deformación interna (SAA)",
+      "monitoreo_avanzado": "ShapeAccelArray 3D continuo + radar interferométrico / InSAR",
+      "monitoreo_manual": "Inclinómetro manual con sonda torpedo + prismas mensuales",
+      "ventaja_gistm": "Detecta aceleración 1/v de falla progresiva en tiempo real (< 1 h)."
+    },
+    {
+      "dimension": "Revancha y laguna (LIM-V01)",
+      "monitoreo_avanzado": "Limnímetro radar sin contacto + batimetría dron/USV periódica",
+      "monitoreo_manual": "Regla limnimétrica visual desde orilla o balsa",
+      "ventaja_gistm": "Operable bajo neblina, lluvia intensa o sismos sin exposición de personal."
+    },
+    {
+      "dimension": "Integridad y QA/QC",
+      "monitoreo_avanzado": "Limpieza reproducible por sensor_id, filtrado de ruido EMI y trazabilidad SSOT",
+      "monitoreo_manual": "Transcripción en planillas locales propensa a errores de unidad y omisión",
+      "ventaja_gistm": "Asegura auditabilidad ante EoR, ITRB y autoridades bajo ciclo PDCA."
+    }
+  ],
+  "visualizacion": {
+    "dpi_png": 300,
+    "colores_tarp": {
+      "Verde": "#2E7D32",
+      "Amarillo": "#F9A825",
+      "Naranja": "#EF6C00",
+      "Rojo": "#C62828"
+    },
+    "fondos_tarp": {
+      "Verde": "#E8F5E9",
+      "Amarillo": "#FFF8E1",
+      "Naranja": "#FFF3E0",
+      "Rojo": "#FFEBEE"
+    },
+    "paleta_ingenieria": {
+      "primario": "#0F3D5E",
+      "secundario": "#1E6B9B",
+      "acento_agua": "#0288D1",
+      "acento_relave": "#8D6E63",
+      "acento_muro": "#455A64",
+      "acento_anomalia": "#6A1B9A",
+      "gris_texto": "#263238",
+      "gris_grilla": "#CFD8DC",
+      "blanco": "#FFFFFF"
+    },
+    "tamanos_figura_pulgadas": {
+      "perfil_playa": [12.0, 6.4],
+      "evolucion_vwp_saa": [12.5, 8.4],
+      "balance_hidrico": [12.8, 6.2],
+      "matriz_estados": [13.2, 6.4]
+    },
+    "estilo_grafico": {
+      "fuente_titulo": 13,
+      "fuente_subtitulo": 10.5,
+      "fuente_eje": 10,
+      "fuente_etiqueta": 9,
+      "fuente_anotacion": 8.5,
+      "fuente_leyenda": 8.5,
+      "grosor_linea_principal": 2.2,
+      "grosor_linea_secundaria": 1.6,
+      "grosor_umbral": 1.3,
+      "tamano_marcador": 55,
+      "tamano_marcador_evento": 75,
+      "rotacion_etiqueta_x": 0,
+      "paso_ticks_hora": 6,
+      "paso_ticks_playa_m": 50,
+      "margen_x_izq_m": -22.0,
+      "altura_muro_visual_m": 2.2,
+      "offset_etiqueta_muro_m": 0.45,
+      "factor_eje_y_superior": 1.12,
+      "factor_eje_y_inferior": 0.88,
+      "ancho_barra_hidrica": 0.55,
+      "alpha_banda": 0.55,
+      "alpha_relleno": 0.32,
+      "alpha_grilla": 0.45,
+      "pad_titulo": 12,
+      "proporcion_paneles_matriz": [4.2, 1.3],
+      "espacio_subplots_w": 0.28,
+      "espacio_subplots_h": 0.32,
+      "desfase_y_anotacion": 0.04,
+      "desfase_x_anotacion": 8.0,
+      "zorder_marcador": 5,
+      "zorder_evento": 6,
+      "columnas_leyenda_vwp": 3,
+      "angulo_inicio_dona": 90,
+      "plotly_altura_px": 460,
+      "plotly_altura_doble_px": 640,
+      "plotly_margen_px": 55,
+      "plotly_hole_dona": 0.55
+    }
+  },
+  "formato_excel": {
+    "alto_fila_encabezado": 26,
+    "alto_fila_datos": 20,
+    "ancho_min_columna": 14,
+    "ancho_max_columna": 54,
+    "margen_ancho_columna": 4,
+    "fuente_tamano_encabezado": 10,
+    "fuente_tamano_datos": 10,
+    "color_encabezado_hex": "0F3D5E",
+    "color_texto_encabezado_hex": "FFFFFF",
+    "color_zebra_hex": "F4F7FA"
+  },
+  "referencias_apa7": {
+    "edicion": 7,
+    "fuentes": [
+      {
+        "autor": "International Council on Mining and Metals [ICMM], United Nations Environment Programme [UNEP], & Principles for Responsible Investment [PRI]",
+        "anio": 2020,
+        "titulo": "Global Industry Standard on Tailings Management (GISTM)",
+        "editorial": "ICMM (6 tópicos, 15 principios, 77 requisitos auditables)",
+        "url": "https://globaltailingsreview.org/",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Australian National Committee on Large Dams [ANCOLD]",
+        "anio": 2019,
+        "titulo": "Guidelines on Tailings Dams: Planning, Design, Construction, Operation and Closure (Rev. 1)",
+        "editorial": "ANCOLD Incorporated",
+        "url": "https://www.ancold.org.au/",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "International Commission on Large Dams [ICOLD]",
+        "anio": 2022,
+        "titulo": "Tailings Dam Safety — Bulletin 194",
+        "editorial": "ICOLD / CIGB",
+        "url": "https://www.icold-cigb.org/",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Mining Association of Canada [MAC]",
+        "anio": 2021,
+        "titulo": "A Guide to the Management of Tailings Facilities (Version 3.2)",
+        "editorial": "MAC",
+        "url": "https://mining.ca/",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Rotta, L. H. S., Alcântara, E., Park, E., Negri, R. G., Lin, Y. N., Bernardo, N., Mendes, T. S. G., & Souza Filho, C. R.",
+        "anio": 2020,
+        "titulo": "The 2019 Brumadinho tailings dam collapse: Possible cause and impacts of the worst human and environmental disaster in Brazil",
+        "editorial": "International Journal of Applied Earth Observation and Geoinformation, 90, 102119",
+        "url": "https://doi.org/10.1016/j.jag.2020.102119",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Williams, D. J.",
+        "anio": 2021,
+        "titulo": "Lessons from Tailings Dam Failures—Where to Go from Here?",
+        "editorial": "Minerals, 11(8), 853",
+        "url": "https://doi.org/10.3390/min11080853",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Flottmann, S., Williams, D. J., & Kazmi, D.",
+        "anio": 2023,
+        "titulo": "Cost-effectiveness of tailings dewatering and stacking",
+        "editorial": "Australian Geomechanics Journal, 58(1)",
+        "url": "https://doi.org/10.56295/agj5814",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Blight, G. E.",
+        "anio": 2010,
+        "titulo": "Geotechnical Engineering for Mine Waste Storage Facilities",
+        "editorial": "CRC Press / Taylor & Francis Group",
+        "url": "https://doi.org/10.1201/9780203859407",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Robinsky, E. I.",
+        "anio": 1999,
+        "titulo": "Thickened Tailings Disposal in the Mining Industry",
+        "editorial": "E. I. Robinsky Associates (Monografía impresa)",
+        "url": "Sin DOI — Monografía técnica",
+        "fecha_consulta": "2026-12-19"
+      },
+      {
+        "autor": "Vick, S. G.",
+        "anio": 1990,
+        "titulo": "Planning, Design, and Analysis of Tailings Dams",
+        "editorial": "BiTech Publishers (Monografía impresa)",
+        "url": "Sin DOI — Monografía técnica",
+        "fecha_consulta": "2026-12-19"
+      }
+    ]
+  },
+  "diseno_cad": {
+    "rutas": {
+      "dxf": "cad/disposicion_tsf.dxf",
+      "scr": "cad/disposicion_tsf.scr",
+      "vista_planta": "cad/vista_planta_tsf",
+      "vista_perfil": "cad/vista_perfil_freatica_tsf",
+      "vista_seccion": "cad/vista_seccion_impermeabilizacion_tsf",
+      "vista_lamina_completa": "cad/vista_planos_tsf_cad"
+    },
+    "dxf_version": "R2010",
+    "insunits_metros": 6,
+    "osmode_inicio": 0,
+    "osmode_fin": 4133,
+    "cmdecho_inicio": 0,
+    "cmdecho_fin": 1,
+    "capas": {
+      "MURO": {
+        "aci": 8,
+        "hex_render": "#455A64",
+        "linetype": "CONTINUOUS",
+        "lineweight_mm": 0.5,
+        "descripcion": "Presa de partida, coronamiento, fundación y taludes estructurales"
+      },
+      "PLAYA": {
+        "aci": 40,
+        "hex_render": "#8D6E63",
+        "linetype": "CONTINUOUS",
+        "lineweight_mm": 0.35,
+        "descripcion": "Playa de relaves espesados (62.5% sólidos) y curvas de depositación"
+      },
+      "LAGUNA": {
+        "aci": 5,
+        "hex_render": "#0277BD",
+        "linetype": "CONTINUOUS",
+        "lineweight_mm": 0.35,
+        "descripcion": "Espejo de laguna clarificada, balsa de bombeo y niveles de freeboard"
+      },
+      "SPIGOTS": {
+        "aci": 30,
+        "hex_render": "#EF6C00",
+        "linetype": "CONTINUOUS",
+        "lineweight_mm": 0.3,
+        "descripcion": "Línea de impulsión perimetral y puntos de descarga por spigots"
+      },
+      "DRENAJE": {
+        "aci": 3,
+        "hex_render": "#2E7D32",
+        "linetype": "DASHED",
+        "lineweight_mm": 0.3,
+        "descripcion": "Línea freática, dren chimenea, capa drenante basal y tuberías colectoras"
+      },
+      "GEOSINTETICOS": {
+        "aci": 6,
+        "hex_render": "#8E24AA",
+        "linetype": "CONTINUOUS",
+        "lineweight_mm": 0.35,
+        "descripcion": "Sub-base compactada, geomembrana HDPE y geotextil de protección"
+      },
+      "COTAS": {
+        "aci": 1,
+        "hex_render": "#C62828",
+        "linetype": "CONTINUOUS",
+        "lineweight_mm": 0.18,
+        "descripcion": "Líneas de referencia, ejes, marcas de cota y marcos técnicos"
+      },
+      "TEXTOS": {
+        "aci": 7,
+        "hex_render": "#1A2327",
+        "linetype": "CONTINUOUS",
+        "lineweight_mm": 0.18,
+        "descripcion": "Rótulos técnicos, notas de diseño vs. benchmark y cajetín SSOT"
+      }
+    },
+    "planta_esquematica": {
+      "origen_x": 0.0,
+      "origen_y": 420.0,
+      "ancho_muro_m": 600.0,
+      "profundidad_cubeta_m": 600.0,
+      "ancho_talud_aguas_abajo_m": 65.0,
+      "ancho_coronamiento_m": 12.0,
+      "numero_spigots": 11,
+      "margen_extremos_spigots_m": 40.0,
+      "longitud_flecha_spigot_m": 38.0,
+      "cabeza_flecha_m": 8.0,
+      "curvas_playa_m": [50.0, 100.0, 150.0, 200.0, 300.0, 375.0],
+      "radio_balsa_m": 18.0,
+      "posicion_y_balsa_m": 515.0,
+      "margen_borde_laguna_x_m": 45.0,
+      "largo_tuberia_retorno_m": 85.0,
+      "desfase_cota_izq_m": 42.0,
+      "desfase_cota_der_m": 38.0,
+      "desfase_titulo_y_m": 28.0,
+      "tamano_texto_titulo": 15.0,
+      "tamano_texto_etiqueta": 9.5,
+      "tamano_texto_cota": 8.5,
+      "tamano_norte_m": 36.0
+    },
+    "perfil_longitudinal": {
+      "origen_x": 0.0,
+      "origen_y": 0.0,
+      "exageracion_vertical": 15.0,
+      "talud_aguas_abajo_h_v": 2.5,
+      "altura_muro_diseno_m": 14.0,
+      "profundidad_freatica_muro_m": 9.5,
+      "x_dren_chimenea_m": -18.0,
+      "ancho_dren_chimenea_perfil_m": 4.0,
+      "cota_base_terreno_offset_m": 14.0,
+      "fraccion_altura_freatica_playa": 0.38,
+      "paso_perfil_cad_m": 10.0,
+      "desfase_cota_inferior_m": 28.0,
+      "desfase_etiqueta_agua_m": 14.0,
+      "tamano_texto_titulo": 15.0,
+      "tamano_texto_etiqueta": 9.0,
+      "tamano_texto_cota": 8.5
+    },
+    "seccion_impermeabilizacion": {
+      "origen_x": 1060.0,
+      "origen_y": 320.0,
+      "escala_detalle": 25.0,
+      "ancho_detalle_m": 16.0,
+      "espesor_fundacion_visual_m": 0.9,
+      "espesor_subbase_m": 0.3,
+      "espesor_hdpe_mm": 2.0,
+      "espesor_hdpe_visual_m": 0.36,
+      "gramaje_geotextil_g_m2": 500,
+      "espesor_geotextil_visual_m": 0.36,
+      "espesor_grava_drenaje_m": 0.4,
+      "diametro_tuberia_dren_mm": 200,
+      "ancho_dren_chimenea_m": 3.2,
+      "altura_dren_chimenea_m": 2.4,
+      "espesor_relave_cobertura_m": 1.6,
+      "k_subbase_max_m_s": "1e-7 m/s",
+      "tamano_texto_titulo": 14.0,
+      "tamano_texto_etiqueta": 8.5,
+      "tamano_texto_cota": 8.0
+    },
+    "cajetin_y_tabla": {
+      "origen_x": 1060.0,
+      "origen_y": -90.0,
+      "ancho": 440.0,
+      "alto": 320.0,
+      "paso_fila_m": 22.0,
+      "margen_izq_m": 12.0,
+      "tamano_texto_titulo": 12.0,
+      "tamano_texto_fila": 8.2
+    },
+    "render_vistas": {
+      "dpi_png": 300,
+      "tamanos_pulgadas": {
+        "planta": [11.5, 9.5],
+        "perfil": [13.5, 6.2],
+        "seccion": [12.5, 7.2],
+        "lamina": [17.0, 10.5]
+      },
+      "tamanos_fuente": {
+        "planta": 7.5,
+        "perfil": 7.0,
+        "seccion": 7.2,
+        "lamina": 5.0
+      },
+      "margen_relativo": 0.06,
+      "factor_lw_render": 2.8,
+      "alpha_grilla": 0.3,
+      "fuente_titulo_vista": 12,
+      "fuente_leyenda_vista": 8
+    },
+    "hatches": {
+      "MURO": "ANSI31",
+      "PLAYA": "DOTS",
+      "LAGUNA": "ANSI37",
+      "DRENAJE": "GRAVEL",
+      "GEOSINTETICOS": "SOLID",
+      "escala_hatch": 18.0,
+      "escala_hatch_detalle": 6.0
+    },
+    "layout_papel": {
+      "nombre": "Lamina_A1_Cerro_Alto",
+      "ancho_mm": 841.0,
+      "alto_mm": 594.0,
+      "margen_mm": 20.0,
+      "dimstyle_nombre": "TSF_METROS",
+      "altura_texto_dim_m": 8.5,
+      "tamano_flecha_dim_m": 6.0
+    }
+  },
+  "formato_informe_pdf": {
+    "ruta_informe_final": "docs/informe_final_cerro_alto.md",
+    "ruta_css_pdf": "docs/estilo_pdf_times12.css",
+    "ruta_pdf_final": "docs/Bladimyr Sthefano Bellido Cruzado.pdf",
+    "ruta_html_pdf": "output/informe_final_render.html",
+    "ruta_captura_dashboard": "output/dashboard_captura.png",
+    "ventana_captura_dashboard": "1440,920",
+    "carpeta_qa_pdf": "output/pdf_qa_pages",
+    "fuente": "Times New Roman",
+    "tamano_pt": 12,
+    "tamano_tabla_pt": 8.0,
+    "interlineado": 1.5,
+    "margen_cm": 2.0,
+    "margen_pdf_cm": 2.54,
+    "ancho_img_max_cm": 15.5,
+    "alto_img_max_cm": 8.2,
+    "max_paginas": 25,
+    "palabras_por_pagina_estimadas": 340,
+    "paginas_figuras_tablas_estimadas": 5,
+    "escala_render_qa": 1.5,
+    "rutas_navegador_headless": [
+      "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe"
+    ]
+  },
+  "esquema_estrella": {
+    "carpeta": "data_model",
+    "rutas": {
+      "dim_sensor": "data_model/dim_sensor.csv",
+      "dim_calendario": "data_model/dim_calendario.csv",
+      "dim_umbral_tarp": "data_model/dim_umbral_tarp.csv",
+      "dim_fuente_ssot": "data_model/dim_fuente_ssot.csv",
+      "fact_telemetria_parquet": "data_model/fact_telemetria_limpia.parquet",
+      "fact_telemetria_csv": "data_model/fact_telemetria_limpia.csv",
+      "fact_episodios_tarp": "data_model/fact_episodios_tarp.csv",
+      "fact_auditoria_qaqc": "data_model/fact_auditoria_qaqc.csv",
+      "fact_estado_del_arte_refs": "data_model/fact_estado_del_arte_refs.csv",
+      "excel_estrella": "data_model/TSF_TARP_Modelo_Estrella.xlsx",
+      "pbix_spec_json": "data_model/pbix_spec.json",
+      "guia_powerbi_md": "docs/GUIA_POWERBI_MODELO.md"
+    },
+    "turnos_mina": {
+      "hora_inicio_dia": 7,
+      "hora_fin_dia": 19,
+      "nombre_dia": "Turno Día (07:00-19:00)",
+      "nombre_noche": "Turno Noche (19:00-07:00)",
+      "guardias": ["Guardia A", "Guardia B"],
+      "dias_semana_es": ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"],
+      "ventana_benchmark_etiqueta": "Benchmark Sintético 72 h"
+    },
+    "archivos_hash_ssot": [
+      "config/parametros.json",
+      "src/pipeline_tarp.py",
+      "output/TSF_TARP_PowerBI.xlsx",
+      "cad/disposicion_tsf.dxf",
+      "cad/disposicion_tsf.scr"
+    ],
+    "sla_cumplimiento_pct_objetivo": 100.0
+  },
+  "estado_del_arte_verificado": [
+    {
+      "tipo_fuente": "Norma Oficial",
+      "titulo_o_repo": "ICMM/UNEP/PRI — Global Industry Standard on Tailings Management (GISTM, 2020)",
+      "url_o_doi": "https://globaltailingsreview.org/",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "ICMM / UNEP / PRI",
+      "aplicacion_cerro_alto": "Estructura de 6 tópicos, 15 principios y 77 requisitos auditables; roles EoR, RTFE, ITRB y Accountable Executive.",
+      "limitacion": "Exige evidencia de campo y auditoría independiente continua; el benchmark local cubre el esqueleto digital Nivel IV."
+    },
+    {
+      "tipo_fuente": "Boletín Técnico",
+      "titulo_o_repo": "ICOLD Bulletin 194 — Tailings Dam Safety (2022)",
+      "url_o_doi": "https://www.icold-cigb.org/",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "ICOLD / CIGB",
+      "aplicacion_cerro_alto": "Criterios de clasificación de consecuencia, drenaje basal, revancha y seguridad de presas de relaves.",
+      "limitacion": "Documento técnico de acceso regulado; requiere ingeniería de detalle específica del sitio."
+    },
+    {
+      "tipo_fuente": "Guía Técnica",
+      "titulo_o_repo": "ANCOLD (2019) — Guidelines on Tailings Dams (Rev. 1)",
+      "url_o_doi": "https://www.ancold.org.au/",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "ANCOLD",
+      "aplicacion_cerro_alto": "Referencia para estabilidad, diseño sísmico, gestión de agua y monitoreo de piezómetros/filtraciones.",
+      "limitacion": "No sustituye la normativa minera nacional aplicable ni los estudios de sitio."
+    },
+    {
+      "tipo_fuente": "Guía Gestión",
+      "titulo_o_repo": "MAC (2021) — A Guide to the Management of Tailings Facilities (v3.2)",
+      "url_o_doi": "https://mining.ca/",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "MAC (TSM)",
+      "aplicacion_cerro_alto": "Integración del manual OMS, ciclo PDCA y rendición de cuentas corporativa.",
+      "limitacion": "Enfoque de sistema de gestión; debe complementarse con instrumentación calibrada."
+    },
+    {
+      "tipo_fuente": "Artículo Científico",
+      "titulo_o_repo": "Rotta et al. (2020) — 2019 Brumadinho tailings dam collapse (InSAR)",
+      "url_o_doi": "https://doi.org/10.1016/j.jag.2020.102119",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "Elsevier (Int. J. Appl. Earth Obs. Geoinf.)",
+      "aplicacion_cerro_alto": "Justifica monitoreo satelital InSAR complementario a VWP/SAA para detectar deformaciones precursoras.",
+      "limitacion": "InSAR depende de revisita orbital y coherencia superficial; no reemplaza telemetría horaria interna."
+    },
+    {
+      "tipo_fuente": "Artículo Científico",
+      "titulo_o_repo": "Williams (2021) — Lessons from Tailings Dam Failures",
+      "url_o_doi": "https://doi.org/10.3390/min11080853",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "MDPI Minerals (Open Access)",
+      "aplicacion_cerro_alto": "Sustenta la transición de pulpa diluida hacia relaves espesados (TT) y filtrados (FT) para reducir riesgo hídrico.",
+      "limitacion": "La viabilidad de FT frente a TT depende de arcillas, clima y CAPEX/OPEX de la concentradora."
+    },
+    {
+      "tipo_fuente": "Artículo Científico",
+      "titulo_o_repo": "Flottmann, Williams & Kazmi (2023) — Cost-effectiveness of dewatering and stacking",
+      "url_o_doi": "https://doi.org/10.56295/agj5814",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "Australian Geomechanics Journal",
+      "aplicacion_cerro_alto": "Contexto técnico-económico para espesamiento al 62.5% y recuperación hídrica del 97.2%.",
+      "limitacion": "Costos de referencia australianos; deben recalibrarse a condiciones andinas y energía local."
+    },
+    {
+      "tipo_fuente": "Repositorio GitHub",
+      "titulo_o_repo": "mozman/ezdxf (Lectura/creación DXF en Python)",
+      "url_o_doi": "https://github.com/mozman/ezdxf",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "MIT",
+      "aplicacion_cerro_alto": "Usado directamente en src/generador_cad.py para crear y auditar cad/disposicion_tsf.dxf (8 capas).",
+      "limitacion": "No ejecuta motor geométrico propietario de AutoCAD ni ploteo Layout/XREF avanzado."
+    },
+    {
+      "tipo_fuente": "Repositorio GitHub",
+      "titulo_o_repo": "DHI/tsod (Anomaly detection for operational time series)",
+      "url_o_doi": "https://github.com/DHI/tsod",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "MIT",
+      "aplicacion_cerro_alto": "Referencia de QA/QC simple para sensores hídricos/infraestructura (rango, gradiente, nulos).",
+      "limitacion": "Menor flexibilidad para reglas TARP duales (directa/inversa) con trazabilidad SSOT propia."
+    },
+    {
+      "tipo_fuente": "Repositorio GitHub",
+      "titulo_o_repo": "arundo/adtk (Anomaly Detection Toolkit industrial)",
+      "url_o_doi": "https://github.com/arundo/adtk",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "MPL-2.0",
+      "aplicacion_cerro_alto": "Referencia de detectores por persistencia y nivel para futuras integraciones SCADA.",
+      "limitacion": "Licencia MPL-2.0 (copyleft débil) y menor ritmo de mantenimiento frente a pipelines numpy/pandas nativos."
+    },
+    {
+      "tipo_fuente": "Repositorio GitHub",
+      "titulo_o_repo": "yzhao062/pyod (Python Outlier Detection)",
+      "url_o_doi": "https://github.com/yzhao062/pyod",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "BSD-2-Clause",
+      "aplicacion_cerro_alto": "Candidato futuro para detección multivariada acoplada (VWP + SAA + LIM-V01 + CAU) sobre datos reales.",
+      "limitacion": "Sobredimensionado para 5 sensores y 72 h sintéticas; menor interpretabilidad directa que MAD/IQR para EoR."
+    },
+    {
+      "tipo_fuente": "Repositorio GitHub",
+      "titulo_o_repo": "streamlit/streamlit (Dashboards de datos en Python)",
+      "url_o_doi": "https://github.com/streamlit/streamlit",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "Apache-2.0",
+      "aplicacion_cerro_alto": "Usado directamente en app/dashboard_tarp.py para exploración interactiva local.",
+      "limitacion": "No reemplaza plataformas industriales SCADA/PI ni control de acceso corporativo sin infraestructura adicional."
+    },
+    {
+      "tipo_fuente": "Repositorio GitHub",
+      "titulo_o_repo": "plotly/plotly.py (Visualización interactiva)",
+      "url_o_doi": "https://github.com/plotly/plotly.py",
+      "verificado_en_web": "SI",
+      "fecha_consulta": "2026-12-19",
+      "licencia_o_editorial": "MIT",
+      "aplicacion_cerro_alto": "Usado en app/dashboard_tarp.py y app/dashboard_tarp_demo.html autocontenido offline.",
+      "limitacion": "Archivos HTML autocontenidos con Plotly embebido pesan varios MB al incluir JS offline."
+    }
+  ],
+  "defensa_entrevista": [
+    {
+      "decision": "Agrupar siempre por sensor_id (groupby('sensor_id'))",
+      "alternativa_descartada": "Imputar o aplicar .diff() sobre la tabla apilada completa",
+      "justificacion_ingenieria": "Evita contaminación cruzada entre variables con unidades y órdenes de magnitud incompatibles (kPa, mm/día, m, L/s) y elimina saltos ficticios en fronteras de sensor.",
+      "costo_o_tradeoff": "Mayor rigor de esquema y validación previa de sensor_id/orden temporal."
+    },
+    {
+      "decision": "Lógica TARP inversa explícita en LIM-V01",
+      "alternativa_descartada": "Regla global única valor >= umbral para todos los sensores",
+      "justificacion_ingenieria": "En revancha operacional (freeboard), un valor menor indica mayor riesgo de rebalse (Rojo <= 1.50 m, Verde >= 3.50 m). Una regla directa habría invertido alarmas críticas.",
+      "costo_o_tradeoff": "Obliga a parametrizar logica: 'directa'|'inversa' en SSOT y agregar pruebas unitarias de frontera."
+    },
+    {
+      "decision": "Mediana móvil + MAD local + reversión de vecinos",
+      "alternativa_descartada": "Filtro global por Z-score o IQR puro",
+      "justificacion_ingenieria": "Un filtro global decapitaría el evento físico real (VWP=269.59 kPa, SAA=4.625 mm/día). La condición de reversión elimina los 10 spikes EMI de 1 h preservando la emergencia real.",
+      "costo_o_tradeoff": "No filtra ráfagas EMI sostenidas de varias horas; en SCADA real se combina con banderas de calidad OPC-UA/PLC."
+    },
+    {
+      "decision": "Esquema estrella CSV/Parquet + DAX sobre tabla plana",
+      "alternativa_descartada": "Cargar solo una hoja plana en Power BI",
+      "justificacion_ingenieria": "Separa dimensiones (sensor, calendario/turno, umbrales, hashes SSOT) de hechos (telemetría, episodios, QA/QC), permitiendo auditoría referencial y medidas DAX reutilizables.",
+      "costo_o_tradeoff": "Requiere definir relaciones 1:* en Power BI Desktop y mantener sincronizado el script ETL."
+    },
+    {
+      "decision": "SSOT en config/parametros.json + auditoría AST",
+      "alternativa_descartada": "Constantes repartidas en scripts, Excel y Word",
+      "justificacion_ingenieria": "Garantiza cero discrepancias entre CAD, balance hídrico, Excel, dashboard y PDF; cualquier cambio de diseño (MOC) se propaga al re-ejecutar el pipeline.",
+      "costo_o_tradeoff": "Exige disciplina al evitar literales numéricos de dominio dentro del código Python."
+    }
+  ],
+  "glosario_tecnico": [
+    {
+      "termino": "Accountable Executive",
+      "definicion": "Ejecutivo designado bajo el GISTM con responsabilidad directa sobre la seguridad, gobernanza y rendición de cuentas de la instalación de relaves."
+    },
+    {
+      "termino": "Benchmark Sintético",
+      "definicion": "Conjunto de datos reproducibles generados por simulación controlada para validar algoritmos QA/QC y respuesta TARP antes del despliegue con telemetría real."
+    },
+    {
+      "termino": "CAU-D01",
+      "definicion": "Caudalímetro del drenaje basal principal ubicado al pie/interior de la presa; mide flujo subterráneo captado en L/s bajo lógica TARP directa."
+    },
+    {
+      "termino": "CAU-S01",
+      "definicion": "Caudalímetro de filtración superficial en canaleta de pie de presa; detecta afloramientos o escorrentía subsuperficial en L/s bajo lógica TARP directa."
+    },
+    {
+      "termino": "Ciclo PDCA",
+      "definicion": "Metodología de mejora continua (Planificar, Hacer, Verificar, Actuar) integrada al OMS y TARP para retroalimentar criterios de diseño y operación."
+    },
+    {
+      "termino": "Dato Simulado",
+      "definicion": "Registro temporal sintético (72 horas horarias) que incorpora señal base, ciclo diurno, ruido blanco, nulos, spikes EMI y evento anómalo acoplado."
+    },
+    {
+      "termino": "Dren Chimenea",
+      "definicion": "Elemento filtrante granular vertical o inclinado adosado al talud aguas abajo/núcleo para interceptar infiltraciones y abatir la línea freática."
+    },
+    {
+      "termino": "EoR (Engineer of Record)",
+      "definicion": "Ingeniero calificado responsable de verificar que el depósito sea diseñado, construido y operado conforme a la intención de diseño y estándares GISTM."
+    },
+    {
+      "termino": "Freeboard (Revancha Operacional)",
+      "definicion": "Distancia vertical libre entre la cota del coronamiento de la presa y el espejo de agua de la laguna clarificada (objetivo 3.50 m, mínimo 2.50 m, crítico 1.50 m)."
+    },
+    {
+      "termino": "Geomembrana HDPE",
+      "definicion": "Lámina polimérica de polietileno de alta densidad (2.0 mm de espesor de diseño en este proyecto) empleada como barrera impermeable basal."
+    },
+    {
+      "termino": "Geotextil no tejido",
+      "definicion": "Lámina permeable de fibras sintéticas (500 g/m²) que protege mecánicamente la geomembrana HDPE contra punzonamiento y actúa como filtro."
+    },
+    {
+      "termino": "GISTM",
+      "definicion": "Global Industry Standard on Tailings Management (2020), estándar internacional de 15 principios para la gestión segura de depósitos de relaves."
+    },
+    {
+      "termino": "IQR (Rango Intercuartílico)",
+      "definicion": "Medida robusta de dispersión estadística (Q3 − Q1) utilizada junto a cercos Q1 − 1.5 × IQR y Q3 + 1.5 × IQR para identificar valores atípicos por sensor."
+    },
+    {
+      "termino": "ITRB",
+      "definicion": "Independent Tailings Review Board; panel independiente de especialistas que audita el diseño, desempeño y revisión de seguridad del depósito."
+    },
+    {
+      "termino": "LIM-V01",
+      "definicion": "Limnímetro radar sin contacto que mide la revancha operacional (m) en la laguna clarificada bajo lógica TARP inversa (menor valor implica mayor severidad)."
+    },
+    {
+      "termino": "Línea Freática",
+      "definicion": "Superficie piezométrica dentro del cuerpo de relaves y muro donde la presión de poros iguala a la presión atmosférica."
+    },
+    {
+      "termino": "OMS",
+      "definicion": "Manual de Operación, Mantenimiento y Vigilancia que documenta procedimientos de disposición, balances de agua, inspecciones y matriz TARP."
+    },
+    {
+      "termino": "Playa Estructural",
+      "definicion": "Franja subaérea de relaves espesados inmediatamente adyacente al muro (200 m al 1.2% en Cerro Alto) que aporta soporte y aleja la laguna."
+    },
+    {
+      "termino": "RTFE",
+      "definicion": "Responsible Tailings Facility Engineer; ingeniero interno responsable de la operación diaria, vigilancia e implementación de controles."
+    },
+    {
+      "termino": "SAA (ShapeAccelArray)",
+      "definicion": "Inclinómetro automatizado multiaxial en columna que mide velocidad de deformación del talud en mm/día en tiempo real."
+    },
+    {
+      "termino": "Spigot",
+      "definicion": "Válvula o boquilla de descarga perimetral dispuesta a lo largo del coronamiento para conformar uniformemente la playa de relaves."
+    },
+    {
+      "termino": "SSOT (Single Source of Truth)",
+      "definicion": "Principio de arquitectura donde config/parametros.json centraliza todos los valores numéricos de diseño y análisis para evitar incoherencias."
+    },
+    {
+      "termino": "TARP",
+      "definicion": "Trigger Action Response Plan; matriz jerarquizada de umbrales (Verde, Amarillo, Naranja, Rojo) asociada a acciones obligatorias y tiempos de respuesta."
+    },
+    {
+      "termino": "VWP (Vibrating Wire Piezometer)",
+      "definicion": "Piezómetro de cuerda vibrante que registra presión de poros en kPa dentro del muro o fundación."
+    },
+    {
+      "termino": "Z-score / MAD",
+      "definicion": "Estadísticos de estandarización clásica (desviación estándar) y robusta (Desviación Absoluta Mediana, factor 1.4826) empleados en limpieza por sensor_id."
+    }
+  ],
+  "modelo_3d": {
+    "etiqueta_alcance": "[MODELO 3D CONCEPTUAL PARAMÉTRICO — SSOT]",
+    "escala_mm_por_m": 1.0,
+    "nota_escala": "1 mm CAD = 1 m real (escala 1:1000); escalar x1000 para inserción 1:1 en entorno civil en metros",
+    "rutas": {
+      "step": "cad/relavera_cerro_alto_3d.step",
+      "stl": "cad/relavera_cerro_alto_3d.stl",
+      "vista_contacto_png": "cad/vista_3d_tsf_contacto.png",
+      "vista_corte_xz_png": "cad/vista_3d_tsf_corte_xz.png",
+      "vista_acceso_sur_png": "cad/vista_3d_acceso_lado_sur.png",
+      "dir_meshes_blender": "cad/meshes_blender",
+      "dir_renders_blender": "cad/renders_blender",
+      "render_hero_png": "cad/render_fotorrealista_tsf_hero.png"
+    },
+    "constantes_3d": {
+      "angulo_recto_deg": 90.0,
+      "stl_deflection_mm": 0.35,
+      "n_malla_nurbs": 21,
+      "tolerancia_astilla_mm3": 1.0,
+      "holgura_corte_z_m": 10.0,
+      "margen_ocultamiento_liner_m": 1.0,
+      "solape_union_m": 0.6
+    },
+    "quebrada_andina": {
+      "x_min_m": -200.0,
+      "x_max_m": 700.0,
+      "y_max_m": 400.0,
+      "z_fondo_bloque_m": -20.0,
+      "semiancho_garganta_m": 155.0,
+      "semiancho_cubeta_m": 245.0,
+      "x_inicio_ensanche_m": -40.0,
+      "largo_ensanche_m": 480.0,
+      "x_inicio_cierre_cabecera_m": 530.0,
+      "largo_cierre_cabecera_m": 150.0,
+      "cierre_cabecera_m": 22.0,
+      "amplitud_meandro_m": 18.0,
+      "fase_meandro_m": 80.0,
+      "longitud_meandro_m": 210.0,
+      "pend_thalweg_abajo": 0.02,
+      "pend_thalweg_arriba": 0.024,
+      "x_inicio_cabecera_m": 510.0,
+      "coef_cabecera": 0.0014,
+      "altura_ladera_base_m": 42.0,
+      "exponente_ladera": 1.65,
+      "techo_suave_ladera_m": 66.0,
+      "amp_cresta_1_m": 5.5,
+      "lon_cresta_1_x_m": 95.0,
+      "lon_cresta_1_y_m": 120.0,
+      "amp_cresta_2_m": 3.8,
+      "lon_cresta_2_x_m": 62.0,
+      "lon_cresta_2_y_m": 78.0,
+      "amp_cresta_3_m": 2.4,
+      "lon_cresta_3_m": 48.0,
+      "exponente_amortiguacion_valle": 1.5
+    },
+    "presa_3d": {
+      "altura_muro_3d_m": 32.0,
+      "ancho_calzada_corona_m": 8.0,
+      "talud_abajo_3d_h_v": 2.75,
+      "h_berma_1_m": 10.5,
+      "h_berma_2_m": 21.5,
+      "ancho_berma_m": 4.5,
+      "ancho_cuneta_m": 1.0,
+      "prof_cuneta_m": 0.45,
+      "bordo_libre_playa_m": 2.2,
+      "semiancho_bruto_y_m": 280.0,
+      "x_chimenea_m": -24.0,
+      "ancho_chimenea_m": 5.0,
+      "altura_chimenea_m": 22.0,
+      "espesor_manto_basal_m": 2.5,
+      "x_salida_dren_bruto_m": -130.0,
+      "espesor_liner_conformal_m": 1.2,
+      "x_max_liner_m": 585.0
+    },
+    "playa_y_laguna_3d": {
+      "x_max_playa_m": 615.0,
+      "semiancho_playa_bruto_y_m": 340.0,
+      "amplitud_abanicos_m": 0.85,
+      "decaimiento_abanicos_m": 130.0,
+      "ondulacion_playa_m": 0.14,
+      "long_ondulacion_x_m": 38.0,
+      "long_ondulacion_y_m": 26.0,
+      "concavidad_transversal_m": 2.4,
+      "centro_laguna_x_m": 505.0,
+      "radio_laguna_x_m": 72.0,
+      "radio_laguna_y_m": 110.0,
+      "profundidad_cuenco_laguna_m": 2.6,
+      "x_min_corte_laguna_m": 415.0,
+      "x_max_corte_laguna_m": 610.0,
+      "z_base_losa_agua_m": 22.0
+    },
+    "spigots_3d": {
+      "x_colector_m": -1.1,
+      "z_eje_colector_offset_m": 1.35,
+      "radio_colector_m": 0.65,
+      "semilargo_colector_y_m": 180.0,
+      "semiancho_spigots_y_m": 76.0,
+      "radio_ramal_m": 0.36,
+      "largo_ramal_x_m": 7.5,
+      "pedestal_dx_m": 1.6,
+      "pedestal_dy_m": 1.2,
+      "altura_boquilla_bajada_m": 3.05,
+      "paso_pedestal_y_m": 15.2
+    },
+    "poza_filtraciones_3d": {
+      "x_centro_m": -156.0,
+      "rx_base_m": 21.0,
+      "ry_base_m": 27.0,
+      "rx_corona_m": 15.0,
+      "ry_corona_m": 21.0,
+      "espesor_borde_m": 3.5,
+      "altura_borde_m": 3.2,
+      "nivel_agua_offset_m": 0.7,
+      "profundidad_z_base_m": 10.0
+    },
+    "aliviadero_3d": {
+      "puntos_xyz": [
+        [46.0, 134.0, 29.5],
+        [0.0, 136.0, 29.5],
+        [-52.0, 124.0, 16.5],
+        [-112.0, 96.0, 1.5],
+        [-138.0, 78.0, -0.5]
+      ],
+      "ancho_canal_m": 8.0,
+      "alto_muro_m": 2.8,
+      "espesor_concreto_m": 1.2,
+      "altura_excavacion_m": 70.0,
+      "talud_excavacion_h_v": 0.65,
+      "cuenco_largo_m": 22.0,
+      "cuenco_ancho_m": 14.0,
+      "cuenco_alto_muro_m": 3.8,
+      "cuenco_esp_losa_m": 1.8,
+      "bloque_disipador_dx_m": 2.0,
+      "bloque_disipador_dy_m": 2.2,
+      "bloque_disipador_dz_m": 1.8,
+      "n_bloques_disipadores": 3
+    },
+    "rampa_acceso_3d": {
+      "puntos_xyz": [
+        [-164.0, -72.0, 3.0],
+        [-126.0, -112.0, 9.2],
+        [-80.0, -148.0, 15.8],
+        [-38.0, -178.0, 21.6],
+        [-6.0, -196.0, 25.8],
+        [-6.0, -150.0, 32.0]
+      ],
+      "ancho_m": 7.5,
+      "espesor_base_m": 18.0,
+      "altura_excavacion_m": 60.0,
+      "talud_excavacion_h_v": 0.25,
+      "berma_alto_m": 1.1,
+      "berma_ancho_m": 1.2
+    },
+    "canal_pie_3d": {
+      "y_norte_m": 55.0,
+      "y_sur_m": -65.0,
+      "offset_pie_x_m": 2.0,
+      "prof_empotrado_m": 0.6,
+      "x_descarga_poza_m": -141.5,
+      "z_descarga_poza_m": -0.45,
+      "x_busqueda_min_m": -125.0,
+      "x_busqueda_max_m": -12.0,
+      "paso_busqueda_x_m": 1.0,
+      "n_puntos_ala": 8,
+      "ancho_canal_m": 3.0,
+      "alto_muro_m": 1.2,
+      "espesor_concreto_m": 0.55,
+      "altura_excavacion_m": 14.0
+    },
+    "canales_coronacion_3d": {
+      "z_objetivo_m": 45.0,
+      "x_min_m": -145.0,
+      "x_max_m": 595.0,
+      "x_cabecera_m": 655.0,
+      "n_estaciones_flanco": 13,
+      "y_busqueda_min_m": 65.0,
+      "y_busqueda_max_m": 390.0,
+      "paso_busqueda_m": 2.0,
+      "ancho_base_m": 2.0,
+      "ancho_techo_m": 4.2,
+      "profundidad_m": 1.35,
+      "borde_sobre_terreno_m": 0.15,
+      "espesor_concreto_m": 0.5,
+      "altura_excavacion_m": 16.0,
+      "talud_excavacion_h_v": 0.8,
+      "descarga_sur_xy": [
+        [-168.0, -182.0],
+        [-182.0, -142.0],
+        [-190.0, -96.0],
+        [-192.0, -56.0],
+        [-190.0, -34.0]
+      ],
+      "disipador_largo_m": 8.0,
+      "disipador_ancho_m": 6.0,
+      "disipador_alto_m": 2.0,
+      "disipador_esp_m": 0.8,
+      "disipador_diente_m": 1.1
+    },
+    "estacion_bombeo_filtraciones_3d": {
+      "caseta_x_m": -158.0,
+      "caseta_y_m": -48.0,
+      "caseta_dx_m": 8.0,
+      "caseta_dy_m": 6.0,
+      "caseta_dz_m": 4.2,
+      "losa_margen_m": 1.4,
+      "losa_espesor_m": 1.0,
+      "puntos_tuberia_xy": [
+        [-158.0, -48.0],
+        [-136.0, -74.0],
+        [-100.0, -104.0],
+        [-50.0, -134.0],
+        [-12.0, -158.0]
+      ],
+      "radio_tuberia_m": 0.45,
+      "despeje_terreno_m": 1.2,
+      "pedestal_lado_m": 1.2,
+      "z_llegada_corona_m": 32.8
+    },
+    "balsa_y_retorno_3d": {
+      "x_centro_m": 505.0,
+      "largo_x_m": 22.0,
+      "ancho_y_m": 16.0,
+      "alto_z_m": 2.2,
+      "caseta_dx_m": 10.0,
+      "caseta_dy_m": 8.0,
+      "caseta_dz_m": 3.4,
+      "radio_tuberia_retorno_m": 0.65,
+      "z_eje_retorno_offset_m": 1.4,
+      "largo_tuberia_y_m": 128.0,
+      "largo_subida_margen_y_m": 106.0,
+      "n_tramos_subida": 7,
+      "despeje_margen_m": 2.2,
+      "pedestal_margen_lado_m": 1.4,
+      "camara_valvulas_dx_m": 6.0,
+      "camara_valvulas_dy_m": 5.0,
+      "camara_valvulas_dz_m": 3.2,
+      "pasarela_offset_x_m": 2.4,
+      "pasarela_ancho_m": 1.8,
+      "pasarela_espesor_m": 0.4,
+      "pasarela_z_offset_m": 1.2,
+      "paso_pontones_y_m": 32.0,
+      "ponton_dx_m": 5.8,
+      "ponton_dy_m": 3.2,
+      "ponton_dz_m": 1.2
+    },
+    "monumentos_sensores_3d": {
+      "VWP": {
+        "nombre_solido": "10a_Sensor_VWP",
+        "x_m": -43.1,
+        "y_m": -20.0,
+        "z_base_m": 21.5,
+        "anclar_terreno": false,
+        "dx_m": 2.8,
+        "dy_m": 2.8,
+        "dz_m": 4.6
+      },
+      "SAA": {
+        "nombre_solido": "10b_Sensor_SAA",
+        "x_m": -10.3,
+        "y_m": 36.0,
+        "z_base_m": 32.0,
+        "anclar_terreno": false,
+        "dx_m": 2.4,
+        "dy_m": 2.4,
+        "dz_m": 4.5
+      },
+      "LIM-V01": {
+        "nombre_solido": "10c_Sensor_LIM_V01",
+        "x_m": 458.0,
+        "y_m": 45.0,
+        "z_base_m": 26.3,
+        "anclar_terreno": false,
+        "anclar_playa": true,
+        "dx_m": 3.6,
+        "dy_m": 3.6,
+        "dz_m": 5.2
+      },
+      "CAU-D01": {
+        "nombre_solido": "10d_Sensor_CAU_D01",
+        "x_m": -124.0,
+        "y_m": -4.0,
+        "z_base_m": 0.0,
+        "anclar_terreno": true,
+        "dx_m": 3.6,
+        "dy_m": 3.6,
+        "dz_m": 4.4
+      },
+      "CAU-S01": {
+        "nombre_solido": "10e_Sensor_CAU_S01",
+        "x_m": -186.0,
+        "y_m": -18.0,
+        "z_base_m": 0.0,
+        "anclar_terreno": true,
+        "dx_m": 3.6,
+        "dy_m": 3.6,
+        "dz_m": 4.6
+      }
+    },
+    "colores_hex_3d": {
+      "terreno": "#7C6850",
+      "terreno_bajo": "#9F8A6B",
+      "terreno_medio": "#7C6850",
+      "terreno_alto": "#574E45",
+      "terreno_ichu": "#6E6B47",
+      "muro": "#6E6A63",
+      "drenaje": "#2E7D32",
+      "drenaje_exterior": "#73756C",
+      "geosinteticos": "#7B1FA2",
+      "hdpe_negro": "#1A1D20",
+      "playa": "#A59681",
+      "playa_seca": "#D4C5AE",
+      "playa_media": "#9A8B77",
+      "playa_humeda": "#49423B",
+      "laguna": "#0E6278",
+      "poza_filtraciones": "#124E5E",
+      "dique_poza": "#7A7267",
+      "espejo_poza": "#124E5E",
+      "aliviadero": "#B8B5AE",
+      "rampa_acceso": "#8C8273",
+      "canal_concreto": "#8F8B82",
+      "estacion_bombeo": "#C9CAC5",
+      "spigots": "#25282C",
+      "balsa_retorno": "#5C6870",
+      "flotador_naranja": "#C85A17",
+      "gabinete_nema": "#DCDEDB",
+      "panel_solar": "#162C47",
+      "camioneta_blanca": "#ECEEEB",
+      "camioneta_franja": "#E26A1B",
+      "cerco_acero": "#5A6066",
+      "piezometro_azul": "#1C6EA4",
+      "senal_amarilla": "#E6B422",
+      "sensores": "#B71C1C"
+    },
+    "solidos_esperados": [
+      "01_Terreno_Quebrada_Fundacion",
+      "02_Muro_Presa_Estructural",
+      "03_Dren_Chimenea_y_Basal",
+      "04_Sistema_Impermeabilizacion_HDPE",
+      "05_Playa_Relaves_Espesados",
+      "06_Laguna_Clarificada_Objetivo",
+      "07_Sistema_Spigots_y_Tuberia",
+      "08a_Dique_Poza_Filtraciones",
+      "08b_Espejo_Poza_Filtraciones",
+      "08c_Aliviadero_Emergencia",
+      "08d_Rampa_Acceso_Presa",
+      "08e_Canal_Colector_Pie",
+      "08f_Canales_Coronacion",
+      "08g_Estacion_Bombeo_Filtraciones",
+      "09_Balsa_Bombeo_y_Retorno",
+      "10a_Sensor_VWP",
+      "10b_Sensor_SAA",
+      "10c_Sensor_LIM_V01",
+      "10d_Sensor_CAU_D01",
+      "10e_Sensor_CAU_S01"
+    ],
+    "render_3d": {
+      "z_exag_render": 1.6,
+      "ancho_vista_px": 1200,
+      "alto_vista_px": 760,
+      "fondo_cielo_sup_rgb": [0.82, 0.9, 0.97],
+      "fondo_cielo_inf_rgb": [0.95, 0.96, 0.97],
+      "camaras": {
+        "hero_abajo": {
+          "titulo": "1. Vista Aérea Hero — Quebrada, Presa 2.75H:1V y Cubeta",
+          "pos": [-490.0, -470.0, 290.0],
+          "focal": [160.0, 0.0, 28.0],
+          "up": [0.0, 0.0, 1.0],
+          "paralela": false,
+          "escala_paralela": 430.0
+        },
+        "hero_arriba": {
+          "titulo": "2. Vista Aérea Aguas Arriba — Laguna, Balsa y Playa",
+          "pos": [760.0, -520.0, 310.0],
+          "focal": [310.0, 20.0, 30.0],
+          "up": [0.0, 0.0, 1.0],
+          "paralela": false,
+          "escala_paralela": 430.0
+        },
+        "planta_xy": {
+          "titulo": "3. Planta Topográfica Ortográfica (XY)",
+          "pos": [240.0, 0.0, 1200.0],
+          "focal": [240.0, 0.0, 20.0],
+          "up": [0.0, 1.0, 0.0],
+          "paralela": true,
+          "escala_paralela": 410.0
+        },
+        "detalle_presa": {
+          "titulo": "4. Detalle Presa, Spigots, Aliviadero y Poza HDPE",
+          "pos": [-260.0, -210.0, 115.0],
+          "focal": [-45.0, -10.0, 24.0],
+          "up": [0.0, 0.0, 1.0],
+          "paralela": false,
+          "escala_paralela": 140.0
+        }
+      },
+      "camara_cutaway": {
+        "titulo": "Corte 3D Sólido (Y ≥ 0 m) — Estructura Interna",
+        "pos": [175.0, -560.0, 200.0],
+        "focal": [165.0, 35.0, 30.0],
+        "up": [0.0, 0.0, 1.0]
+      },
+      "etiquetas_leyenda": [
+        ["terreno", "Quebrada y Cordillera Andina"],
+        ["muro", "Presa 2.75H:1V (8 m vía + cunetas)"],
+        ["drenaje", "Dren (grava / verde en corte)"],
+        ["geosinteticos", "Liner HDPE cubeta (corte)"],
+        ["playa", "Playa mate (11 abanicos, BL≥2.2 m)"],
+        ["laguna", "Laguna Clarificada"],
+        ["spigots", "Colector HDPE + 11 Spigots"],
+        ["aliviadero", "Aliviadero excavado + Cuenco"],
+        ["canal_concreto", "Canales coronación y pie"],
+        ["hdpe_negro", "Poza filtraciones HDPE + Bombeo"],
+        ["balsa_retorno", "Balsa + Pasarela + Retorno"],
+        ["sensores", "Estaciones TARP (5) + Piezómetros"]
+      ]
+    },
+    "blender_cycles": {
+      "blender_exe": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+      "res_x": 1600,
+      "res_y": 1000,
+      "samples": 48,
+      "adaptive_threshold": 0.035,
+      "z_exag_visual": 1.1,
+      "altitud_cielo_m": 3850.0,
+      "sun_elevation_deg": 34.0,
+      "sun_rotation_deg": 135.0,
+      "sun_intensity": 1.08,
+      "air_density": 1.15,
+      "dust_density": 1.2,
+      "exposure": -2.95,
+      "entorno_cordillera": {
+        "n_malla_terreno": 220,
+        "n_malla_playa": 160,
+        "radio_cordillera_m": 2200.0,
+        "n_malla_cordillera": 140,
+        "amp_fractal_m": 28.0,
+        "altura_cumbres_m": 165.0,
+        "escala_cumbres_m": 620.0,
+        "holgura_playa_sobre_terreno_m": 0.25
+      },
+      "estacion_geotecnica": {
+        "losa_xy_m": 3.0,
+        "losa_h_m": 0.45,
+        "gabinete_dx_m": 1.0,
+        "gabinete_dy_m": 0.85,
+        "gabinete_dz_m": 1.45,
+        "mastil_r_m": 0.13,
+        "mastil_h_m": 4.4,
+        "panel_dx_m": 1.5,
+        "panel_dy_m": 1.05,
+        "panel_dz_m": 0.08,
+        "panel_tilt_deg": 28.0,
+        "baliza_r_m": 0.25
+      },
+      "camioneta_supervision": {
+        "x_m": -6.0,
+        "y_m": -12.0,
+        "z_base_m": 32.0,
+        "largo_y_m": 5.3,
+        "ancho_x_m": 1.95,
+        "alto_chasis_m": 0.72,
+        "alto_cabina_m": 1.02,
+        "largo_cabina_y_m": 2.4,
+        "radio_rueda_m": 0.42,
+        "ancho_rueda_m": 0.28,
+        "alto_pertiga_m": 3.2
+      },
+      "cerco_poza": {
+        "margen_m": 2.8,
+        "n_postes": 24,
+        "alto_poste_m": 2.2,
+        "radio_poste_m": 0.09,
+        "radio_travesano_m": 0.05
+      },
+      "piezometros_banqueta": {
+        "posiciones_xy_z": [
+          [-43.1, -65.0, 21.5],
+          [-43.1, -4.0, 21.5],
+          [-43.1, 42.0, 21.5],
+          [-43.1, 86.0, 21.5],
+          [-77.8, -68.0, 10.5],
+          [-77.8, -22.0, 10.5],
+          [-77.8, 28.0, 10.5],
+          [-77.8, 72.0, 10.5]
+        ],
+        "radio_tubo_m": 0.16,
+        "alto_tubo_m": 2.2,
+        "lado_base_m": 0.9,
+        "alto_base_m": 0.45
+      },
+      "senalizacion": {
+        "posiciones_xy_z": [
+          [-10.2, -148.0, 32.0],
+          [-10.2, -32.0, 32.0],
+          [-145.0, -55.0, 0.0],
+          [-182.0, -60.0, 0.0]
+        ],
+        "anclar_terreno": [false, false, true, true],
+        "alto_poste_m": 2.6,
+        "radio_poste_m": 0.08,
+        "ancho_letrero_m": 1.6,
+        "alto_letrero_m": 1.0,
+        "espesor_letrero_m": 0.08
+      },
+      "camaras": {
+        "01_hero_aerea_presa": {
+          "titulo": "1. Vista Aérea Hero — Presa 2.75H:1V, Aliviadero Excavado y Canales",
+          "pos": [-420.0, -340.0, 200.0],
+          "focal": [140.0, 10.0, 24.0],
+          "lens_mm": 35.0,
+          "paralela": false,
+          "ortho_scale": 780.0
+        },
+        "02_hero_laguna_balsa": {
+          "titulo": "2. Vista Aguas Arriba — Laguna, Balsa, Pasarela y 11 Abanicos",
+          "pos": [700.0, -410.0, 215.0],
+          "focal": [310.0, 15.0, 26.0],
+          "lens_mm": 35.0,
+          "paralela": false,
+          "ortho_scale": 780.0
+        },
+        "03_planta_topografica": {
+          "titulo": "3. Planta Topográfica Ortográfica (XY)",
+          "pos": [225.0, 0.0, 1180.0],
+          "focal": [225.0, 0.0, 20.0],
+          "lens_mm": 50.0,
+          "paralela": true,
+          "ortho_scale": 880.0
+        },
+        "04_detalle_presa_spigots": {
+          "titulo": "4. Detalle Presa, Vía 8 m, Camioneta, Poza HDPE y Bombeo",
+          "pos": [-255.0, -185.0, 88.0],
+          "focal": [-42.0, -12.0, 20.0],
+          "lens_mm": 34.0,
+          "paralela": false,
+          "ortho_scale": 280.0
+        }
+      },
+      "camara_cutaway": {
+        "titulo": "Corte 3D Sólido Cycles (Y ≥ 0 m) — Bordo Libre, Dren y Liner",
+        "pos": [180.0, -640.0, 165.0],
+        "focal": [195.0, 25.0, 22.0],
+        "lens_mm": 32.0
+      },
+      "camaras_extra": {
+        "06_vista_acceso_lado_sur": {
+          "titulo": "Vista Lateral -Y — Rampa de Acceso, Taludes, Retorno y Descarga Coronación",
+          "pos": [-290.0, -350.0, 125.0],
+          "focal": [-85.0, -115.0, 16.0],
+          "lens_mm": 32.0,
+          "paralela": false,
+          "ortho_scale": 320.0
+        }
+      },
+      "pbr": {
+        "escala_roca_macro": 0.016,
+        "escala_roca_micro": 0.22,
+        "escala_enrocado": 1.35,
+        "escala_playa_x": 0.012,
+        "escala_playa_y": 0.16,
+        "escala_playa_grano": 1.6,
+        "escala_agua": 0.38,
+        "escala_concreto": 0.28,
+        "umbral_pendiente_via": 0.94,
+        "bump_roca": 0.85,
+        "bump_enrocado": 0.55,
+        "bump_playa": 0.65,
+        "bump_agua": 0.04,
+        "bump_concreto": 0.2,
+        "ior_agua": 1.333,
+        "rugosidad_agua": 0.04,
+        "rugosidad_roca": 0.95,
+        "rugosidad_via": 0.88,
+        "rugosidad_playa_seca": 0.97,
+        "rugosidad_playa_humeda": 0.74,
+        "especular_playa": 0.06,
+        "rugosidad_hdpe": 0.42,
+        "metalico_acero": 0.78,
+        "z_playa_humeda_m": 26.3,
+        "z_playa_seca_m": 29.8,
+        "z_terreno_bajo_m": -4.0,
+        "z_terreno_alto_m": 95.0
+      }
+    }
+  }
+}
